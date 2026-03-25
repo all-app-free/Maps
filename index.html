@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Luvyx Maps</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        :root { --bg: #0f0f0f; --panel: #1e1e1e; --accent: #3498db; }
+        
+        body, html { margin: 0; padding: 0; height: 100%; background: var(--bg); font-family: sans-serif; overflow: hidden; }
+        
+        #map { height: 100%; width: 100%; z-index: 1; }
+
+        .ui-overlay {
+            position: absolute; top: 10px; left: 10px; right: 10px; z-index: 1000;
+            display: flex; gap: 10px; pointer-events: none;
+        }
+
+        .btn {
+            background: var(--panel); color: white; border: 1px solid #444;
+            padding: 12px; border-radius: 8px; cursor: pointer; pointer-events: auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); font-weight: bold; flex: 1; text-align: center;
+        }
+
+        .btn:active { background: var(--accent); }
+
+        /* Tmavý filtr pro mapu, aby ladila k Luvyx designu */
+        .leaflet-tile-container {
+            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ui-overlay">
+        <div class="btn" onclick="locateMe()">Moje poloha</div>
+        <div class="btn" onclick="resetMap()">Reset</div>
+    </div>
+
+    <div id="map"></div>
+
+    <script>
+        // Inicializace mapy (střed Evropy)
+        const map = L.map('map', { zoomControl: false }).setView([50.08, 14.43], 13);
+
+        // Přidání mapových podkladů (OpenStreetMap)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        // Funkce pro zjištění polohy
+        function locateMe() {
+            map.locate({setView: true, maxZoom: 16});
+        }
+
+        // Marker pro polohu uživatele
+        function onLocationFound(e) {
+            const radius = e.accuracy / 2;
+            L.marker(e.latlng).addTo(map).bindPopup("Jsi v okruhu " + radius + " metrů").openPopup();
+            L.circle(e.latlng, radius).addTo(map);
+        }
+
+        function onLocationError(e) {
+            alert("Nepodařilo se získat polohu: " + e.message);
+        }
+
+        function resetMap() {
+            map.setView([50.08, 14.43], 13);
+        }
+
+        map.on('locationfound', onLocationFound);
+        map.on('locationerror', onLocationError);
+
+        // Přidání ovládání zoomu do pravého dolního rohu (vhodnější pro mobil)
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+    </script>
+</body>
+</html>
+
